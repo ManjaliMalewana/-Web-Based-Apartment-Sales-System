@@ -52,10 +52,10 @@ public class UserServiceImpl implements UserService {
         user.setEnabled(true);
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
 
-        // ✅ Always set type = CUSTOMER for new registrations
+        // âœ… Always set type = CUSTOMER for new registrations
         user.setType(UserType.CUSTOMER);
 
-        // ✅ Every registered user = CUSTOMER role
+        // âœ… Every registered user = CUSTOMER role
         Role customerRole = roleRepository.findByName(RoleName.valueOf("CUSTOMER"))
                 .orElseThrow(() -> new RuntimeException("Role not found: CUSTOMER"));
 
@@ -79,12 +79,12 @@ public class UserServiceImpl implements UserService {
         user.setEnabled(dto.isEnabled());
         user.setType(dto.getType());
 
-        // ✅ Encode new password if provided, otherwise keep old one
+        // âœ… Encode new password if provided, otherwise keep old one
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
         }
 
-        // ✅ Update roles if provided
+        // âœ… Update roles if provided
         if (dto.getRoles() != null && !dto.getRoles().isEmpty()) {
             Set<Role> roleEntities = dto.getRoles().stream()
                     .map(roleName -> roleRepository.findByName(roleName)
@@ -109,8 +109,10 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // ✅ Reset to a default password (e.g. "123456")
-        String defaultPassword = "123456";
+        String defaultPassword = System.getenv("RESET_PASSWORD");
+        if (defaultPassword == null || defaultPassword.length() < 12) {
+            throw new IllegalStateException("Configure a secure RESET_PASSWORD.");
+        }
         user.setPassword(passwordEncoder.encode(defaultPassword));
 
         userRepository.save(user);

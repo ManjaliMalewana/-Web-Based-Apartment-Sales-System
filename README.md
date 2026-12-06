@@ -1,4 +1,4 @@
-﻿# Web-Based Apartment Sales System
+# Web-Based Apartment Sales System
 
 A role-based full-stack web application designed to manage apartment sales, property listings and related business operations.
 
@@ -127,6 +127,7 @@ Configure the following environment variables with your own database credentials
 - DB_USERNAME
 - DB_PASSWORD
 - DEMO_PASSWORD
+- RESET_PASSWORD (minimum 12 characters, required for the staff password reset function)
 
 DEMO_PASSWORD is required when the application creates new demonstration accounts.
 
@@ -152,7 +153,45 @@ http://localhost:8080/home
 
 ## Screenshots
 
-Project screenshots will be added to demonstrate the customer interface and my Admin Officer contribution.
+### Admin Officer Module - My Individual Contribution
+
+#### Admin Dashboard
+![Admin Dashboard](screenshots/04-admin-dashboard.png)
+
+#### Apartment Management
+![Apartment Management](screenshots/05-apartment-management.png)
+
+#### Create Apartment
+![Create Apartment](screenshots/06-create-apartment.png)
+
+### Customer Interface
+
+#### Homepage
+![Homepage](screenshots/01-homepage.png)
+
+#### Apartment Listings
+![Apartment Listings](screenshots/02-apartment-listings.png)
+
+![More Apartment Listings](screenshots/03-apartment-listings-more.png)
+
+#### Login Interface
+![Login](screenshots/07-login.png)
+
+#### Authenticated Customer Interface
+![Customer Interface](screenshots/08-logged-in-interface.png)
+
+#### Promotions and Offers
+![Offers](screenshots/09-offers.png)
+
+#### About Us
+![About Us](screenshots/10-about.png)
+
+#### Customer Feedback
+![Feedback](screenshots/11-feedback.png)
+
+#### Feedback and Support
+![Support](screenshots/12-feedback-and-support.png)
+
 
 ## Learning Outcomes
 
