@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Orders</title>
+    <link rel="stylesheet" th:href="@{/css/customer-orders.css}">
+</head>
+<body>
+
+<header>
+    <a class="brand" th:href="@{/home}">APARTMENT SALES</a>
+    <span class="muted">Customer Portal</span>
+</header>
+
+<main>
+    <div class="eyebrow">YOUR PROPERTY PORTFOLIO</div>
+
+    <h1>My Orders</h1>
+    <p>View and track your apartment purchases.</p>
+
+    <a class="button secondary" th:href="@{/home}">
+        Back to Home
+    </a>
+
+    <div class="orders-grid">
+
+        <article class="order-card" th:each="o : ${orders}">
+
+            <img class="property-image"
+                 th:if="${o.apartment != null and o.apartment.imageUrl != null and !#strings.isEmpty(o.apartment.imageUrl)}"
+                 th:src="@{${o.apartment.imageUrl}}"
+                 alt="Apartment photograph"
+                 onerror="this.style.display='none'"/>
+
+            <div class="eyebrow"
+                 th:text="'ORDER #' + ${o.id}"></div>
+
+            <h2 th:text="${o.apartment != null ? o.apartment.title : 'Promotion'}">
+                Apartment
+            </h2>
+
+            <span class="status"
+                  th:classappend="${o.status}"
+                  th:text="${o.status}"></span>
+
+            <p class="muted">Order total</p>
+
+            <div class="price"
+                 th:text="${o.totalAmount != null ? 'Rs. ' + #numbers.formatDecimal(o.totalAmount,1,'COMMA',2,'POINT') : '-'}">
+            </div>
+
+            <a class="button"
+               th:href="@{'/customer/orders/' + ${o.id}}">
+                View Order Details &rarr;
+            </a>
+
+        </article>
+
+    </div>
+
+    <div class="panel empty"
+         th:if="${#lists.isEmpty(orders)}">
+
+        <h2>No sales orders yet</h2>
+
+        <p>Your purchase requests must be processed by our sales team before they appear here as orders.</p>
+
+        <a class="button" th:href="@{/home}">
+            Explore Apartments
+        </a>
+    </div>
+</main>
+
+<footer>Apartment Sales System | Customer Portal</footer>
+
+</body>
+</html>

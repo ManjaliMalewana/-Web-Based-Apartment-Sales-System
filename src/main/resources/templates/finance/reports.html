@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Finance Reports</title><link rel="stylesheet" th:href="@{/css/finance-modern.css}"></head><body><main><div class="error" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></div>
+<!-- HERO BAR -->
+<header class="hero-bar">
+    <div class="hero-left">
+        <a th:href="@{/finance/invoices}" class="btn-nav purple">⬅ Back</a>
+    </div>
+    <h1 class="hero-title">Finance Reports</h1>
+    <div class="hero-right">
+        <a th:href="@{/finance/payments}" class="btn-nav purple">Payments</a>
+    </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+    <section>
+        <h3>Sales vs Promotions Effectiveness</h3>
+        <div class="report-cards">
+            <div>
+                <h4>With Promotion</h4>
+                <p>Orders: <strong th:text="${salesSummary['withPromo']['count']}"></strong></p>
+                <p>Discount Given: <strong class="money" th:text="${'Rs. ' + #numbers.formatDecimal(salesSummary['withPromo']['discountTotal'],1,'COMMA',2,'POINT')}"></strong></p>
+                <p>Net Order Value: <strong class="money" th:text="${'Rs. ' + #numbers.formatDecimal(salesSummary['withPromo']['netTotal'],1,'COMMA',2,'POINT')}"></strong></p>
+            </div>
+            <div>
+                <h4>Without Promotion</h4>
+                <p>Orders: <strong th:text="${salesSummary['withoutPromo']['count']}"></strong></p>
+                <p>Net Order Value: <strong class="money" th:text="${'Rs. ' + #numbers.formatDecimal(salesSummary['withoutPromo']['netTotal'],1,'COMMA',2,'POINT')}"></strong></p>
+            </div>
+        </div>
+
+        <h4>By Promotion</h4>
+        <div class="table-wrap"><table>
+            <tr><th>ID</th><th>Promotion</th><th>Orders</th><th>Discount Total</th><th>Net Order Value</th></tr>
+            <tr th:each="p : ${salesSummary['perPromotion']}">
+                <td th:text="${p['promotionId']}"></td>
+                <td th:text="${p['promotionTitle']}"></td>
+                <td th:text="${p['orders']}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(p['discountTotal'],1,'COMMA',2,'POINT')}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(p['netTotal'],1,'COMMA',2,'POINT')}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(salesSummary['perPromotion'])}">
+                <td colspan="5"><i>No promotion orders yet.</i></td>
+            </tr>
+        </table></div>
+    </section>
+
+    <section>
+        <h3>Payment Aging</h3>
+        <div class="table-wrap"><table>
+            <tr><th>Bucket</th><th>Count</th><th>Outstanding</th></tr>
+            <tr>
+                <td>Current</td>
+                <td th:text="${aging['buckets']['CURRENT']['count']}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(aging['buckets']['CURRENT']['outstanding'],1,'COMMA',2,'POINT')}"></td>
+            </tr>
+            <tr>
+                <td>1–30 Days</td>
+                <td th:text="${aging['buckets']['DUE_1_30']['count']}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(aging['buckets']['DUE_1_30']['outstanding'],1,'COMMA',2,'POINT')}"></td>
+            </tr>
+            <tr>
+                <td>31–60 Days</td>
+                <td th:text="${aging['buckets']['DUE_31_60']['count']}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(aging['buckets']['DUE_31_60']['outstanding'],1,'COMMA',2,'POINT')}"></td>
+            </tr>
+            <tr>
+                <td>61–90 Days</td>
+                <td th:text="${aging['buckets']['DUE_61_90']['count']}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(aging['buckets']['DUE_61_90']['outstanding'],1,'COMMA',2,'POINT')}"></td>
+            </tr>
+            <tr>
+                <td>90+ Days</td>
+                <td th:text="${aging['buckets']['DUE_90_PLUS']['count']}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(aging['buckets']['DUE_90_PLUS']['outstanding'],1,'COMMA',2,'POINT')}"></td>
+            </tr>
+        </table></div>
+    </section>
+
+    <section>
+        <h3>Monthly Payments and Expenses (Last 12)</h3><p class="muted">Green: net recorded payments; gold: expenses. Negative amounts appear in the table.</p><div id="monthlyChart" class="chart"></div>
+        <div class="table-wrap"><table>
+            <tr><th>Month</th><th>Payments</th><th>Expenses</th><th>Net</th></tr>
+            <tr class="month-row" th:each="m : ${monthly}" th:attr="data-month=${m['month']},data-pay=${m['payments']},data-exp=${m['expenses']}">
+                <td th:text="${m['month']}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(m['payments'],1,'COMMA',2,'POINT')}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(m['expenses'],1,'COMMA',2,'POINT')}"></td>
+                <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(m['net'],1,'COMMA',2,'POINT')}"></td>
+            </tr>
+        </table></div>
+    </section>
+</div>
+<script>const rows=[...document.querySelectorAll('.month-row')];const max=Math.max(1,...rows.flatMap(r=>[Math.max(0,+r.dataset.pay),Math.max(0,+r.dataset.exp)]));const chart=document.getElementById('monthlyChart');if(chart)rows.forEach(r=>{const row=document.createElement('div');row.className='chart-row';const label=document.createElement('span');label.textContent=r.dataset.month;row.append(label);['pay','exp'].forEach(k=>{const track=document.createElement('div');track.className='track';const bar=document.createElement('div');bar.className='bar'+(k==='exp'?' exp':'');bar.style.width=(Math.max(0,+r.dataset[k])/max*100)+'%';track.title='Rs. '+r.dataset[k];track.append(bar);row.append(track)});chart.append(row)});</script></main><footer>Apartment Sales System | Finance Portal</footer></body></html>

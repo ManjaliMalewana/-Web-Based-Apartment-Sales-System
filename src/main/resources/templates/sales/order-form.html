@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>🧾 Create Sales Order – Luxury Edition</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+
+        body {
+            background: radial-gradient(circle at top right, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* ---------- HERO NAV ---------- */
+        .hero-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            padding: 20px 40px;
+            border-radius: 16px;
+            margin: 40px auto 20px;
+            width: 85%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .hero-nav h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg,#ffb347,#ffcc33);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(255,204,51,0.3);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-buttons button {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-dashboard {
+            background: linear-gradient(135deg,#7c5cff,#a58bff);
+            box-shadow: 0 0 15px rgba(124,92,255,0.3);
+        }
+        .btn-dashboard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(160,128,255,0.6);
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg,#ff3d3d,#ff6b4a);
+            box-shadow: 0 0 15px rgba(255,61,61,0.4);
+        }
+        .btn-logout:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255,61,61,0.8);
+        }
+
+        /* ---------- FORM CONTAINER ---------- */
+        .container {
+            width: 85%;
+            max-width: 1000px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 25px;
+            padding: 60px;
+            margin: 60px auto;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.08);
+
+            /* ✨ CENTER CONTENT INSIDE */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+
+        h2 {
+            text-align: center;
+            font-size: 2rem;
+            color: #ffcc00;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px rgba(255,204,0,0.4);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 750px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #ffcc00;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            appearance: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #a58bff;
+            box-shadow: 0 0 15px rgba(160,128,255,0.5);
+        }
+
+        select option {
+            background: #1b242d;
+            color: #fff;
+        }
+
+        /* ---------- BUTTONS ---------- */
+        .btn {
+            border: none;
+            border-radius: 30px;
+            color: #fff;
+            font-weight: 600;
+            padding: 14px 32px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn--save {
+            background: linear-gradient(135deg,#7c5cff,#a58bff);
+            box-shadow: 0 0 15px rgba(124,92,255,0.3);
+        }
+        .btn--save:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(160,128,255,0.6);
+        }
+
+        .btn--cancel {
+            background: linear-gradient(135deg,#ff8a00,#ffb347);
+            color: #222;
+            font-weight: 700;
+        }
+        .btn--cancel:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255,179,71,0.7);
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .muted { color: #aaa; font-size: 0.9rem; }
+
+    </style>
+<style id="sales-modern-theme">
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    color-scheme: dark;
+}
+
+body {
+    background: #172f38 !important;
+    color: #eef4f5 !important;
+    font-family: Poppins, Arial, sans-serif !important;
+    min-height: 100vh;
+}
+
+h1, h2, h3 {
+    color: #f4cf66 !important;
+    text-shadow: none !important;
+    -webkit-text-fill-color: #f4cf66 !important;
+    background-image: none !important;
+}
+
+.container,
+.form-container,
+.table-container,
+.dashboard-container,
+.report-container,
+.order-container {
+    width: 94% !important;
+    max-width: 1480px !important;
+    margin: 30px auto !important;
+    background: #243e47 !important;
+    border: 1px solid #ffffff20 !important;
+    border-radius: 16px !important;
+    padding: 30px !important;
+    box-shadow: none !important;
+}
+
+.hero-nav, header {
+    background: #11262e !important;
+    border: 1px solid #ffffff18 !important;
+    box-shadow: none !important;
+}
+
+.card {
+    background: #243e47 !important;
+    border: 1px solid #ffffff20 !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+p {
+    color: #c2d2d8 !important;
+}
+
+form {
+    background: transparent !important;
+    color: #eef4f5 !important;
+    box-shadow: none !important;
+}
+
+label {
+    color: #dce7ea !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    text-shadow: none !important;
+}
+
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+select,
+textarea {
+    background: #172f38 !important;
+    color: #ffffff !important;
+    border: 1px solid #526a74 !important;
+    border-radius: 8px !important;
+    padding: 12px 15px !important;
+    font-size: 14px !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #a9bec5 !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid #f4cf66 !important;
+    outline-offset: 1px;
+}
+
+input:disabled,
+select:disabled,
+input[readonly] {
+    background: #304952 !important;
+    color: #dce7ea !important;
+    opacity: 1 !important;
+}
+
+option {
+    background: #172f38 !important;
+    color: #ffffff !important;
+}
+
+table {
+    width: 100% !important;
+    background: #243e47 !important;
+    color: #eef4f5 !important;
+    border-collapse: collapse !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+
+thead, th {
+    background: #11262e !important;
+    color: #f4cf66 !important;
+    text-shadow: none !important;
+}
+
+th, td {
+    padding: 16px 12px !important;
+    border-bottom: 1px solid #ffffff18 !important;
+    text-align: left !important;
+}
+
+tbody, tr, td {
+    background: #243e47 !important;
+    color: #eef4f5 !important;
+}
+
+tbody tr:hover td {
+    background: #304c56 !important;
+}
+
+td a:not([class]) {
+    color: #f4cf66 !important;
+}
+
+button,
+.btn,
+.btn-primary,
+.btn-secondary,
+.save-btn,
+.back-btn,
+a[class*="btn"] {
+    background: #f4cf66 !important;
+    color: #172f38 !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    padding: 11px 18px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    text-decoration: none !important;
+    transform: none !important;
+    cursor: pointer;
+}
+
+button:hover,
+.btn:hover {
+    filter: brightness(1.08);
+}
+
+.edit-btn,
+.btn-edit,
+a[href*="/edit"] {
+    background: #28534a !important;
+    color: #b7e8d7 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+.delete-btn,
+.btn-delete,
+.btn-danger,
+.logout-btn,
+a[href*="/delete"],
+form[action$="/logout"] button {
+    background: #563539 !important;
+    color: #ffc0bc !important;
+    border: 1px solid #80545a !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+@media (max-width: 800px) {
+    .container,
+    .form-container,
+    .table-container,
+    .dashboard-container {
+        padding: 18px !important;
+        width: 96% !important;
+        overflow-x: auto;
+    }
+
+    th, td {
+        padding: 12px !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HERO NAV -->
+<div class="hero-nav">
+    <h1>🏢 Create Sales Order</h1>
+    <div class="hero-buttons">
+        <a th:href="@{/sales}">
+            <button class="btn-dashboard">⬅️ Back to Dashboard</button>
+        </a>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn-logout">🔒 Logout</button>
+        </form>
+    </div>
+</div>
+
+<!-- FORM CONTAINER -->
+<div class="container">
+    <h2>✨ Create Sales Order</h2>
+
+    <form th:action="@{/sales/orders}" method="post">
+
+        <label>🧾 Lead:</label>
+        <select name="leadId" id="leadId" required>
+            <option th:each="l : ${leads}" th:value="${l.id}" th:text="${l.id}"></option>
+        </select>
+
+        <label>🏘️ Apartment:</label>
+        <select name="apartmentId" id="apartmentId" required disabled>
+            <option th:each="a : ${apartments}" th:value="${a.id}" th:text="${a.title + ' (' + a.code + ') - ' + a.city}"></option>
+        </select>
+        <input type="hidden" name="apartmentId" id="hiddenApartmentId" />
+
+        <label>👤 Customer:</label>
+        <select name="customerId" id="customerId" required disabled>
+            <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.username}"></option>
+        </select>
+        <input type="hidden" name="customerId" id="hiddenCustomerId" />
+
+        <label>💰 Total Amount:</label>
+        <input type="number" name="totalAmount" id="totalAmount" step="0.01" required />
+        <div id="priceSummary" class="muted"></div>
+
+        <label>💳 Payment Plan:</label>
+        <select name="paymentPlan" id="paymentPlan">
+            <option th:each="pp : ${paymentPlans}" th:value="${pp}" th:text="${pp}"></option>
+        </select>
+
+        <label>🎁 Promotion (optional):</label>
+        <select name="promotionId" id="promotionId">
+            <option value="">-- none --</option>
+            <option th:each="p : ${promotions}" th:value="${p.id}" th:text="${p.title}"></option>
+        </select>
+
+        <label>📊 Status:</label>
+        <select name="status" id="status" required>
+            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"></option>
+        </select>
+
+        <div class="form-buttons">
+            <button type="submit" class="btn btn--save">💾 Save</button>
+            <a th:href="@{/sales/orders}">
+                <button type="button" class="btn btn--cancel">❌ Cancel</button>
+            </a>
+        </div>
+    </form>
+</div>
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const leadData = /*[[${leadData}]]*/ [];
+  const selectedLeadId = /*[[${selectedLeadId}]]*/ null;
+  const aptData = /*[[${aptData}]]*/ [];
+  const promoData = /*[[${promoData}]]*/ [];
+
+  const aptMap = Object.fromEntries(aptData.map(a => [String(a.id), a]));
+  const promoMap = Object.fromEntries(promoData.map(p => [String(p.id), p]));
+
+  function fmt(n){ try{ return Number(n).toFixed(2); }catch(e){ return n; } }
+
+  function recomputePrice() {
+    const leadSelect = document.getElementById('leadId');
+    const promoSelect = document.getElementById('promotionId');
+    const total = document.getElementById('totalAmount');
+    const summary = document.getElementById('priceSummary');
+    const aptHidden = document.getElementById('hiddenApartmentId');
+    const leadId = parseInt(leadSelect.value, 10);
+    const meta = leadData.find(l => l.id === leadId);
+    let base = null;
+    if (meta && meta.apartmentId) {
+      const apt = aptMap[String(meta.apartmentId)];
+      if (apt && apt.price != null) base = Number(apt.price);
+    }
+    if (base == null) { summary.textContent = ''; return; }
+
+    // use selected promotion id (if any); default to lead's promotion
+    let promoId = promoSelect && promoSelect.value ? parseInt(promoSelect.value, 10) : (meta && meta.promotionId ? meta.promotionId : null);
+    let discount = 0;
+    if (promoId) {
+      const p = promoMap[String(promoId)];
+      if (p && p.type && p.value != null) {
+        const type = p.type;
+        const val = Number(p.value);
+        if (type === 'FIXED') {
+          discount = Math.min(base, val);
+        } else if (type === 'PERCENT') {
+          discount = base * (val / 100.0);
+        }
+      }
+    }
+    const net = Math.max(0, base - discount);
+    total.value = fmt(net);
+    if (discount > 0) {
+      summary.innerHTML = `Original: $${fmt(base)} · Discount: $${fmt(discount)} · Net: <b>$${fmt(net)}</b>`;
+    } else {
+      summary.innerHTML = `Amount: <b>$${fmt(base)}</b>`;
+    }
+  }
+
+  function applyLeadSelection() {
+    const leadSelect = document.getElementById('leadId');
+    const aptSelect = document.getElementById('apartmentId');
+    const custSelect = document.getElementById('customerId');
+    const promoSelect = document.getElementById('promotionId');
+    const planSelect = document.getElementById('paymentPlan');
+    const hiddenApt = document.getElementById('hiddenApartmentId');
+    const hiddenCust = document.getElementById('hiddenCustomerId');
+    const leadId = parseInt(leadSelect.value, 10);
+    const meta = leadData.find(l => l.id === leadId);
+    if (meta) {
+      if (meta.apartmentId) {
+        if (aptSelect) { aptSelect.value = String(meta.apartmentId); aptSelect.disabled = true; }
+        if (hiddenApt) hiddenApt.value = meta.apartmentId;
+      }
+      if (meta.customerId) {
+        if (custSelect) { custSelect.value = String(meta.customerId); custSelect.disabled = true; }
+        if (hiddenCust) hiddenCust.value = meta.customerId;
+      }
+      if (promoSelect) {
+        if (meta.promotionId) { promoSelect.value = String(meta.promotionId); }
+        else { promoSelect.value = ''; }
+      }
+      if (planSelect) {
+        if (meta.paymentPlan) { planSelect.value = meta.paymentPlan; }
+      }
+    } else {
+      if (aptSelect) { aptSelect.disabled = false; }
+      if (custSelect) { custSelect.disabled = false; }
+      if (hiddenApt) hiddenApt.value = '';
+      if (hiddenCust) hiddenCust.value = '';
+      if (promoSelect) promoSelect.value = '';
+    }
+    recomputePrice();
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    const leadSelect = document.getElementById('leadId');
+    const promoSelect = document.getElementById('promotionId');
+    if (selectedLeadId) {
+      leadSelect.value = String(selectedLeadId);
+    }
+    applyLeadSelection();
+    leadSelect.addEventListener('change', applyLeadSelection);
+    if (promoSelect) promoSelect.addEventListener('change', recomputePrice);
+  });
+  /*]]>*/
+</script>
+</body>
+</html>

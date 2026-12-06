@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Finance Overview</title><link rel="stylesheet" th:href="@{/css/finance-modern.css}"></head><body><main><div class="error" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></div>
+
+<!-- HEADER -->
+<div class="hero-nav">
+    <h1>Finance Overview</h1>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn-logout">Logout</button>
+    </form>
+</div>
+
+<!-- DASHBOARD GRID -->
+<div class="dashboard-container">
+    <div class="card-grid">
+
+        <div class="card">
+            <h3>Invoices</h3>
+            <p>View and manage invoices (no manual creation).</p>
+            <a th:href="@{/finance/invoices}">
+                <button type="button">Go to Invoices</button>
+            </a>
+        </div>
+
+        <div class="card">
+            <h3>Payments</h3>
+            <p>Record and adjust payments.</p>
+            <a th:href="@{/finance/payments}">
+                <button type="button">Go to Payments</button>
+            </a>
+        </div>
+
+        <div class="card">
+            <h3>Expenses</h3>
+            <p>Track and edit expenses.</p>
+            <a th:href="@{/finance/expenses}">
+                <button type="button">Go to Expenses</button>
+            </a>
+        </div>
+
+        <div class="card">
+            <h3>Reports</h3>
+            <p>See finance summaries and reports.</p>
+            <a th:href="@{/finance/reports}">
+                <button type="button">View Reports</button>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+</main><footer>Apartment Sales System | Finance Portal</footer></body></html>

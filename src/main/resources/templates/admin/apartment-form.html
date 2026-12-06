@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apartment Management</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Poppins, sans-serif;
+            background: #172f38;
+            color: #ffffff;
+            min-height: 100vh;
+            color-scheme: dark;
+        }
+
+        .admin-nav {
+            background: #11262e;
+            border-bottom: 1px solid #ffffff15;
+            padding: 20px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            color: #f4cf66;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .nav-actions form {
+            margin: 0;
+        }
+
+        .nav-link {
+            color: #d8e4e8;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .logout {
+            background: transparent;
+            color: #ffaaa5;
+            border: 1px solid #ffaaa550;
+            border-radius: 8px;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .container {
+            max-width: 1150px;
+            width: 94%;
+            margin: 40px auto;
+        }
+
+        .breadcrumb {
+            color: #a9c0c8;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: #f4cf66;
+            text-decoration: none;
+        }
+
+        .eyebrow {
+            color: #f4cf66;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-size: 34px;
+            margin: 8px 0;
+        }
+
+        .subtitle {
+            color: #bdcdd3;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .property-form {
+            background: #243e47;
+            border: 1px solid #ffffff18;
+            border-radius: 18px;
+            padding: 34px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            color: #f4cf66;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px 28px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #e1ebee;
+        }
+
+        .required {
+            color: #f4cf66;
+        }
+
+        input, select, textarea {
+            background: #172f38;
+            color: #ffffff;
+            border: 1px solid #526a74;
+            border-radius: 9px;
+            width: 100%;
+            padding: 13px 15px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #91aab3;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #f4cf66;
+            box-shadow: 0 0 0 3px #f4cf6618;
+        }
+
+        option {
+            background: #172f38;
+            color: #ffffff;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .help {
+            color: #a9c0c8;
+            font-size: 12px;
+        }
+
+        .field-error {
+            color: #ffaaa5;
+            font-size: 12px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding-top: 24px;
+            border-top: 1px solid #ffffff20;
+        }
+
+        .save-btn,
+        .cancel-btn {
+            border-radius: 9px;
+            padding: 13px 26px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #f4cf66;
+            color: #172f38;
+            border: 1px solid #f4cf66;
+        }
+
+        .save-btn:hover {
+            background: #ffe39b;
+        }
+
+        .cancel-btn {
+            background: transparent;
+            color: #d8e4e8;
+            border: 1px solid #526a74;
+        }
+
+        .cancel-btn:hover {
+            background: #ffffff0a;
+        }
+
+        .footer {
+            text-align: center;
+            color: #91aab3;
+            font-size: 12px;
+            padding: 24px;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .property-form {
+                padding: 22px;
+            }
+
+            .container {
+                margin: 24px auto;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="admin-nav">
+    <div class="brand">Apartment Management</div>
+
+    <div class="nav-actions">
+        <a class="nav-link" th:href="@{/admin}">
+            Dashboard
+        </a>
+
+        <form th:action="@{/logout}" method="post">
+            <button class="logout" type="submit">
+                Logout
+            </button>
+        </form>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="breadcrumb">
+        <a th:href="@{/admin}">Dashboard</a>
+        /
+        <a th:href="@{/admin/apartments}">Apartments</a>
+        /
+        <span th:text="${apartmentId != null ? 'Edit' : 'Add New'}"></span>
+    </div>
+
+    <div class="eyebrow">PROPERTY MANAGEMENT</div>
+
+    <h1 th:text="${apartmentId != null ? 'Edit Apartment' : 'Add New Apartment'}">
+        Add New Apartment
+    </h1>
+
+    <p class="subtitle">
+        Manage property information, pricing and availability.
+    </p>
+
+    <form class="property-form" enctype="multipart/form-data"
+          th:action="${apartmentId} != null ? @{'/admin/apartments/' + ${apartmentId}} : @{/admin/apartments}"
+          method="post"
+          th:object="${apartment}">
+
+        <section class="form-section">
+
+            <h2 class="section-title">01. Basic Information</h2>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="code">
+                        Apartment Code
+                        <span class="required">*</span>
+                    </label>
+                    <input th:field="*{code}"
+                           placeholder="e.g. APT-109"
+                           required/>
+                    <span class="field-error" th:errors="*{code}"></span>
+                    <small class="help">
+                        Unique reference for the property.
+                    </small>
+                </div>
+
+                <div class="field">
+                    <label for="title">
+                        Apartment Title
+                        <span class="required">*</span>
+                    </label>
+                    <input th:field="*{title}"
+                           placeholder="e.g. Ocean View Residence"
+                           required/>
+                    <span class="field-error" th:errors="*{title}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="city">City / Location</label>
+                    <input th:field="*{city}"
+                           placeholder="e.g. Colombo"/>
+                    <span class="field-error" th:errors="*{city}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="price">
+                        Purchase Price (LKR)
+                        <span class="required">*</span>
+                    </label>
+                    <input th:field="*{price}"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           placeholder="Enter price in rupees"
+                           required/>
+                    <span class="field-error" th:errors="*{price}"></span>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="form-section">
+
+            <h2 class="section-title">02. Property Specifications</h2>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="bedrooms">Bedrooms</label>
+                    <input th:field="*{bedrooms}"
+                           type="number"
+                           min="0"
+                           placeholder="Number of bedrooms"/>
+                </div>
+
+                <div class="field">
+                    <label for="bathrooms">Bathrooms</label>
+                    <input th:field="*{bathrooms}"
+                           type="number"
+                           min="0"
+                           placeholder="Number of bathrooms"/>
+                </div>
+
+                <div class="field">
+                    <label for="areaSqFt">Floor Area (sqft)</label>
+                    <input th:field="*{areaSqFt}"
+                           type="number"
+                           min="0"
+                           placeholder="e.g. 1450"/>
+                </div>
+
+                <div class="field">
+                    <label for="status">Property Status</label>
+                    <select th:field="*{status}">
+                        <option value="AVAILABLE">Available</option>
+                        <option value="RESERVED">Reserved</option>
+                        <option value="SOLD">Sold</option>
+                    </select>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="form-section">
+
+            <h2 class="section-title">03. Additional Information</h2>
+
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="description">Property Description</label>
+
+                    <textarea th:field="*{description}"
+                              placeholder="Describe the property, facilities and key features..."></textarea>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="form-section">
+
+    <h2 class="section-title">04. Property Image</h2>
+
+    <div class="form-grid">
+
+        <div class="field">
+
+            <label for="image">Upload Apartment Photo</label>
+
+            <input type="file"
+                   id="image"
+                   name="image"
+                   accept="image/jpeg,image/png"
+                   onchange="previewPhoto(event)"/>
+
+            <small class="help">
+                JPG or PNG. Maximum file size: 5 MB.
+            </small>
+
+            <label for="photoUrl">Or Enter Image URL</label>
+
+            <input type="url"
+                   id="photoUrl"
+                   name="photoUrl"
+                   placeholder="https://example.com/apartment.jpg"
+                   onchange="previewUrl()"/>
+
+            <small class="help">
+                Uploaded files take priority over image URLs.
+                Leave both fields empty to keep the existing image.
+            </small>
+
+        </div>
+
+        <div class="field">
+
+            <label>Property Image Preview</label>
+
+            <div style="min-height:200px; background:#172f38;
+                        border:1px dashed #526a74;
+                        border-radius:12px;
+                        display:grid; place-items:center;
+                        overflow:hidden; padding:12px;">
+
+                <img id="photoPreview"
+                     th:src="${existingImage != null ? existingImage : ''}"
+                     th:style="${existingImage != null and !#strings.isEmpty(existingImage) ? 'width:100%;max-height:260px;object-fit:cover;border-radius:8px;' : 'display:none;'}"
+                     alt="Property photo preview"/>
+
+                <span id="previewMessage"
+                      th:style="${existingImage != null and !#strings.isEmpty(existingImage) ? 'display:none;' : 'color:#a9c0c8;font-size:13px;'}">
+                    Your property photo will appear here
+                </span>
+
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<script>
+let previewObjectUrl;
+
+function showPhoto(source) {
+    const preview = document.getElementById('photoPreview');
+    const message = document.getElementById('previewMessage');
+
+    preview.onerror = function () {
+        preview.style.display = 'none';
+        message.style.display = 'block';
+        message.textContent = 'Unable to load image';
+    };
+
+    preview.style.cssText =
+        'width:100%;max-height:260px;object-fit:cover;border-radius:8px;';
+
+    message.style.display = 'none';
+    preview.src = source;
+}
+
+function previewPhoto(event) {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert('Please select an image smaller than 5 MB.');
+        event.target.value = '';
+        return;
+    }
+
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+
+    previewObjectUrl = URL.createObjectURL(file);
+    showPhoto(previewObjectUrl);
+}
+
+function previewUrl() {
+    if (document.getElementById('image').files.length) return;
+
+    const url = document.getElementById('photoUrl').value.trim();
+
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+        showPhoto(url);
+    }
+}
+</script>
+<div class="form-actions">
+
+            <a class="cancel-btn" th:href="@{/admin/apartments}">
+                Cancel
+            </a>
+
+            <button class="save-btn" type="submit"
+                    th:text="${apartmentId != null ? 'Save Changes' : 'Create Apartment'}">
+                Create Apartment
+            </button>
+
+        </div>
+
+    </form>
+
+</main>
+
+<footer class="footer">
+    Apartment Sales System | Admin Officer Portal
+</footer>
+
+</body>
+</html>

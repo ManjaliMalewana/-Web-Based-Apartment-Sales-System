@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apartment Sales | Home</title>
+    <link rel="stylesheet" href="/css/homestyle.css?v=photo-v2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div th:if="${successMessage}" class="alert alert-success">
+    <p th:text="${successMessage}"></p>
+</div>
+<div th:if="${error}" class="alert alert-danger">
+    <p th:text="${error}"></p>
+</div>
+<header>
+    <h1>Welcome to Apartment Sales</h1>
+    <nav>
+        <a th:href="@{/home}">Home</a>
+
+        <!-- Removed search/filter from nav; moved to Apartments section toolbar -->
+        <span th:if="${#authorization.expression('isAuthenticated()')}">
+            Hello, <b th:text="${#authentication.name}"></b> |
+            <a th:href="@{/logout}">Logout</a> |
+            <a th:href="@{/customer/tickets}">Support</a> |
+            <a th:href="@{/customer/orders}">My Orders</a> |
+            <a th:href="@{/customer/my-feedback}">Manage Feedbacks</a>
+        </span>
+        <span th:unless="${#authorization.expression('isAuthenticated()')}">
+            <a th:href="@{/customer/register}">Register</a>
+            <a th:href="@{/customer/auth}">Login</a>
+        </span>
+    </nav>
+</header>
+    <!-- ======= LUXURY IMAGE SLIDER ======= -->
+<!-- ======= LUXURY INFINITE SLIDER ======= -->
+<section class="hero-slider">
+    <div class="slider-wrapper">
+        <div class="slider-track">
+            <div class="slide"><img src="css/images/apartment1.jpg" alt="Luxury Apartment 1"></div>
+            <div class="slide"><img src="css/images/apartment2.jpg" alt="Luxury Apartment 2"></div>
+            <div class="slide"><img src="css/images/apartment3.jpg" alt="Luxury Apartment 3"></div>
+            <div class="slide"><img src="css/images/apartment4.jpg" alt="Luxury Apartment 4"></div>
+            <!-- Duplicate for seamless infinite effect -->
+            <div class="slide"><img src="css/images/apartment1.jpg" alt="Luxury Apartment 1"></div>
+            <div class="slide"><img src="css/images/apartment2.jpg" alt="Luxury Apartment 2"></div>
+            <div class="slide"><img src="css/images/apartment3.jpg" alt="Luxury Apartment 3"></div>
+            <div class="slide"><img src="css/images/apartment4.jpg" alt="Luxury Apartment 4"></div>
+        </div>
+    </div>
+
+    <!-- Caption Overlay -->
+    <div class="hero-caption">
+        <h1>Secure Your Dream Luxury Home Today</h1>
+        <p>
+            Step into a world of elegance where every apartment is designed to inspire.
+            From breathtaking ocean views that greet you each morning, to the sparkling
+            infinity pool and world-class facilities at your doorstep, this is more than
+            a home â€” itâ€™s a lifestyle.
+        </p>
+        <p>
+            Nestled in a prime location with seamless access to shopping, dining, and
+            entertainment, our residences combine modern architecture with timeless
+            sophistication. Each unit is crafted to deliver comfort, exclusivity, and
+            prestige like no other.
+        </p>
+        <a href="#apartments" class="hero-btn">Reserve Your Unit Now & Begin Your New Chapter</a>
+    </div>
+</section>
+<main>
+    <section id="apartments" class="apartment-listings">
+        <div class="listing-heading">
+            <span class="listing-eyebrow">FIND YOUR NEXT HOME</span>
+            <h2>Available Apartments</h2>
+            <p>Explore available properties and find a space that suits your lifestyle.</p>
+        </div>
+    <!-- Apartments Toolbar -->
+    <div class="listing-toolbar">
+
+        <!-- LEFT BOX: Filter + Search -->
+        <div class="toolbar-box">
+            <div class="left-inner">
+                <button type="button" id="filterToggle" class="icon-button" title="Filters" aria-label="Filters" aria-expanded="false" aria-controls="filterPanel">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 5h18l-7 8v5l-4 3v-8L3 5z"
+                              stroke="#000" stroke-width="1.8" fill="none"/>
+                    </svg>
+                </button>
+
+                <form th:action="@{/home}" method="get" class="search-form">
+                    <input type="text" name="q" placeholder="Search apartments..." th:value="${q} ?: ''" />
+                    <button type="submit">Search</button>
+                </form>
+
+                <!-- Floating Filter Panel -->
+                <div id="filterPanel" class="filter-popup">
+                    <form th:action="@{/home}" method="get" class="filter-grid">
+                        <div><label>City</label><input type="text" name="city" placeholder="e.g., Colombo" /></div>
+                        <div><label>Min Price</label><input type="number" name="minPrice" placeholder="0.00" /></div>
+                        <div><label>Max Price</label><input type="number" name="maxPrice" placeholder="500000.00" /></div>
+                        <div><label>Bedrooms</label><input type="number" name="minBedrooms" placeholder="e.g., 2" /></div>
+                        <div><label>Bathrooms</label><input type="number" name="minBathrooms" placeholder="e.g., 1" /></div>
+                        <div><label>Promotion</label>
+                            <select name="promo">
+                                <option value="all">All</option>
+                                <option value="with">With Promotion</option>
+                                <option value="without">Without Promotion</option>
+                            </select>
+                        </div>
+                        <div class="filter-apply">
+                            <button type="submit" class="apply-btn">Apply</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT BOX: Results + Sort -->
+        <div class="toolbar-box">
+            <div class="right-inner">
+                <span th:text="${resultsCount} + ' results'">5 results</span>
+                <div class="sort-form">
+                    <label for="sortSelect">Sort:</label>
+                    <select id="sortSelect" name="sort" >
+                        <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
+                        <option value="oldest" th:selected="${sort == 'oldest'}">Oldest</option>
+                        <option value="price_asc" th:selected="${sort == 'price_asc'}">Price: Low â†’ High</option>
+                        <option value="price_desc" th:selected="${sort == 'price_desc'}">Price: High â†’ Low</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <div class="listing-grid">
+            <article class="listing-card" th:each="apt, stat : ${apartments}">
+                <div class="listing-media">
+                    <img th:src="${apt.imageUrl != null and !#strings.isEmpty(apt.imageUrl) ? apt.imageUrl : '/css/images/apartment' + (stat.index % 3 + 1) + '.jpg'}" alt="Apartment interior" loading="lazy" onerror="this.onerror=null; this.src='/css/images/apartment1.jpg'; this.parentElement.querySelector('.listing-illustration').hidden=false;" />
+                    <span class="listing-illustration" th:hidden="${apt.imageUrl != null and !#strings.isEmpty(apt.imageUrl)}">Illustrative photo</span>
+                    <span class="listing-status">Available</span>
+                </div>
+                <div class="listing-body">
+                    <p class="listing-city"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span th:text="${apt.city}"></span></p>
+                    <h3 th:text="${apt.title}"></h3>
+                    <div class="listing-specs">
+                        <span><i class="fa-solid fa-bed" aria-hidden="true"></i> <span th:text="${apt.bedrooms} + ' beds'"></span></span>
+                        <span><i class="fa-solid fa-bath" aria-hidden="true"></i> <span th:text="${apt.bathrooms} + ' baths'"></span></span>
+                        <span><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i> <span th:text="${apt.areaSqFt} + ' sqft'"></span></span>
+                    </div>
+                    <div class="listing-price"><span>Purchase price</span><strong th:text="${apt.price != null ? 'Rs. ' + #numbers.formatDecimal(apt.price, 1, 'COMMA', 2, 'POINT') : 'Contact us'}"></strong></div>
+                    <a class="listing-buy" th:href="@{'/customer/buy/' + ${apt.id}}">Buy Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </article>
+        </div>
+        <div class="listing-empty" th:if="${#lists.isEmpty(apartments)}">No apartments match your search. <a th:href="@{/home}">Clear filters</a></div>
+    </section>
+    <section class="apartment-details">
+        <div class="details-grid">
+            <div class="detail-box">
+                <i class="fa-solid fa-bed"></i>
+                <span>BED</span>
+            </div>
+            <div class="detail-box">
+                <i class="fa-solid fa-stairs"></i>
+                <span>FLOOR</span>
+            </div>
+            <div class="detail-box">
+                <i class="fa-regular fa-square"></i>
+                <span>AREA</span>
+            </div>
+            <div class="detail-box">
+                <i class="fa-solid fa-drafting-compass"></i>
+                <span>FLOOR PLAN</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Promotions Section -->
+    <section id="promotions" class="section dark">
+    <div class="promo-wrapper">
+        <div class="promo-heading">
+            <span>EXCLUSIVE PROPERTY OFFERS</span>
+            <h2>Latest Promotions</h2>
+            <p>Discover special offers on your next home.</p>
+        </div>
+
+        <div class="promo-grid">
+            <article class="promo-card"
+                     th:each="promo : ${promotions}">
+
+                <div class="promo-image">
+                    <img th:src="${promo.bannerImageUrl != null and !#strings.isEmpty(promo.bannerImageUrl)} ? @{${promo.bannerImageUrl}} : @{/css/images/apartment1.jpg}"
+                         alt="Promotion illustration"/>
+                </div>
+
+                <div class="promo-content">
+                    <span class="promo-label">
+                        SPECIAL OFFER
+                    </span>
+
+                    <h3 th:text="${promo.title}"></h3>
+
+                    <p th:text="${promo.description}"></p>
+
+                    <a class="promo-button"
+                       th:href="@{'/promotion/' + ${promo.id}}">
+                        Explore Offer &#8594;
+                    </a>
+                </div>
+            </article>
+        </div>
+
+        <p class="promo-empty"
+           th:if="${#lists.isEmpty(promotions)}">
+            Check back soon for our latest offers.
+        </p>
+    </div>
+</section>
+
+
+    <!-- Reviews Section -->
+<section class="customer-reviews" id="reviews">
+    <div class="reviews-container">
+
+        <div class="reviews-heading">
+            <span>CUSTOMER EXPERIENCES</span>
+            <h2>What Our Customers Say</h2>
+            <p>Real experiences from our valued customers.</p>
+        </div>
+
+        <div class="reviews-grid">
+
+            <article class="review-card"
+                     th:each="fb : ${feedbackList}">
+
+                <div class="review-stars">
+                    <span th:each="star : ${#numbers.sequence(1, fb.rating)}">&#9733;</span>
+                </div>
+
+                <p class="review-message"
+                   th:text="${fb.message}"></p>
+
+                <div class="review-customer">
+                    <div class="review-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div>
+                        <strong th:text="${fb.customer.fullName}"></strong>
+                        <small th:text="${#temporals.format(fb.createdAt, 'yyyy-MM-dd')}"></small>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <div class="reviews-empty"
+             th:if="${#lists.isEmpty(feedbackList)}">
+            <i class="fa-regular fa-comments"></i>
+            <h3>Customer stories are coming soon</h3>
+            <p>Be the first to share your experience with us.</p>
+        </div>
+
+        <div class="reviews-login"
+             th:unless="${#authorization.expression('isAuthenticated()')}">
+            <p>Already a customer? Log in to share your experience.</p>
+            <a th:href="@{/customer/auth}">Customer Login</a>
+        </div>
+
+    </div>
+</section>
+
+    <!-- ===============================
+     FEEDBACK + SUPPORT SECTIONS
+     (Perfectly Centered and Compact)
+================================= -->
+    <div class="support-feedback-wrapper"
+     th:if="${#authorization.expression('hasRole(''CUSTOMER'')')}">
+
+        <!-- FEEDBACK BOX -->
+        <section id="feedbackBox" class="feedback-box">
+            <h2>Share Your Experience</h2>
+            <form th:action="@{/customer/feedback}" th:object="${feedback}" method="post">
+                <label for="message">Your Feedback:</label>
+                <textarea id="message" th:field="*{message}" required maxlength="1000" rows="4" cols="50"></textarea>
+
+                <label>Rating:</label>
+                <div class="rating">
+                    <input type="radio" id="star5" name="rating" value="5" required/>
+                    <label for="star5">&#9733;</label>
+                    <input type="radio" id="star4" name="rating" value="4"/>
+                    <label for="star4">&#9733;</label>
+                    <input type="radio" id="star3" name="rating" value="3"/>
+                    <label for="star3">&#9733;</label>
+                    <input type="radio" id="star2" name="rating" value="2"/>
+                    <label for="star2">&#9733;</label>
+                    <input type="radio" id="star1" name="rating" value="1"/>
+                    <label for="star1">&#9733;</label>
+                </div>
+
+                <button type="submit">Submit Feedback</button>
+            </form>
+        </section>
+    <!-- End Feedback Form -->
+
+    <!-- Create Ticket Form -->
+        <!-- SUPPORT TICKET BOX -->
+        <section id="supportTicket" class="support-ticket">
+            <h2>Support Ticket</h2>
+            <form th:action="@{/customer/support/submit}" method="post">
+                <input type="text" name="subject" placeholder="Subject" required>
+                <textarea name="description" placeholder="Description" required></textarea>
+                <select name="priority" required>
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                </select>
+                <button type="submit">Create Ticket</button>
+            </form>
+        </section>
+    </div>
+</main>
+<section class="contact-info">
+    <h2>CONTACT INFO</h2>
+    <div class="info-list">
+        <div><i class="fa-solid fa-location-dot"></i> NO 1087, PANNIPITIYA ROAD, BATTARAMULLA, SRI LANKA.</div>
+        <div><i class="fa-solid fa-building"></i> HOME LANDS (MELBOURNE) PTY LTD, UNIT 3 / 184 WHITEHORSE RD, BLACKBURN VIC 3130, AUSTRALIA</div>
+        <div><i class="fa-solid fa-phone"></i> +94 711 999 222</div>
+        <div><i class="fa-brands fa-whatsapp"></i> +94 710 299 444</div>
+        <div><i class="fa-solid fa-envelope"></i> info@homelandsskyline.lk</div>
+    </div>
+
+    <div class="social-icons">
+        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="#"><i class="fa-solid fa-link"></i></a>
+    </div>
+</section>
+<footer>
+    <p>Â© 2025 Apartment Sales. All rights reserved.</p>
+</footer>
+
+<script>
+(function () {
+    const button = document.getElementById('filterToggle');
+    const panel = document.getElementById('filterPanel');
+    function setOpen(open) {
+        panel.classList.toggle('visible', open);
+        button.setAttribute('aria-expanded', String(open));
+    }
+    button.addEventListener('click', () => setOpen(!panel.classList.contains('visible')));
+    document.addEventListener('click', e => {
+        if (!button.contains(e.target) && !panel.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+    document.getElementById('sortSelect').addEventListener('change', e => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', e.target.value);
+        url.hash = 'apartments';
+        window.location.assign(url);
+    });
+})();
+</script>
+<script>
+    document.addEventListener("scroll", () => {
+        document.querySelectorAll('.section, .card').forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight - 100) el.classList.add('visible');
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const track = document.querySelector(".slider-track");
+        const slides = document.querySelectorAll(".slide");
+        const nextBtn = document.querySelector(".next");
+        const prevBtn = document.querySelector(".prev");
+        let index = 0;
+
+        function showSlide(i) {
+            track.style.transform = `translateX(-${i * 100}%)`;
+        }
+
+        function nextSlide() {
+            index = (index + 1) % slides.length;
+            showSlide(index);
+        }
+
+        function prevSlide() {
+            index = (index - 1 + slides.length) % slides.length;
+            showSlide(index);
+        }
+
+        if (!nextBtn || !prevBtn) return;
+        nextBtn.addEventListener("click", nextSlide);
+        prevBtn.addEventListener("click", prevSlide);
+
+        // Auto-slide every 5 seconds
+        setInterval(nextSlide, 5000);
+    });
+</script>
+<script>
+    document.querySelector('.hero-btn').addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelector('#apartments').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    });
+    // Prevent dropdown menus from being closed instantly
+    document.querySelectorAll('.support-ticket select').forEach(sel => {
+        sel.addEventListener('click', e => {
+            e.stopPropagation(); // stops bubbling so filter-panel listener won't trigger
+        });
+    });
+    // --- Prevent Support Ticket dropdown from instantly closing ---
+    document.querySelectorAll('.support-ticket select').forEach(sel => {
+        sel.addEventListener('mousedown', e => {
+            e.stopPropagation(); // stop global click listeners from firing
+        });
+        sel.addEventListener('click', e => {
+            e.stopPropagation(); // extra safety for Firefox
+        });
+    });
+
+
+</script>
+</body>
+</html>
+
+
+
+

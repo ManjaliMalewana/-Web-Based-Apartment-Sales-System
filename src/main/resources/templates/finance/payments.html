@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Payments</title><link rel="stylesheet" th:href="@{/css/finance-modern.css}"></head><body><main><div class="error" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></div>
+<header class="hero-bar">
+    <a th:href="@{/finance}" class="btn-nav purple">⬅ Back</a>
+    <h1 class="hero-title">Payments</h1>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn-nav red">Logout</button>
+    </form>
+</header>
+
+
+
+<!-- RECORD PAYMENT FORM -->
+<section class="center-section">
+    <div class="payment-card">
+        <h2>Record Payment</h2>
+
+        <form class="entry-grid" th:action="@{/finance/payments}" method="post">
+            <label class="wide" for="invoiceId">Invoice</label><select class="wide" name="invoiceId" id="invoiceId" required>
+                <option th:each="i: ${invoices}" th:text="${i.invoiceNumber}" th:value="${i.id}"></option>
+            </select>
+            <span id="invoiceSummary" class="muted wide"></span>
+
+            <input id="amount" name="amount" type="number" min="0.01" step="0.01" placeholder="Amount (LKR)" required/>
+            <select name="method">
+                <option>CASH</option>
+                <option>CARD</option>
+                <option>TRANSFER</option>
+            </select>
+            <input name="ref" placeholder="Payment reference (optional)"/>
+            <button type="submit" class="btn btn--create">Record Payment</button>
+        </form>
+    </div>
+</section>
+
+<!-- PAYMENT TABLE -->
+<section class="container">
+    <h3>Payment Records</h3>
+    <div class="table-wrap"><table>
+        <tr><th>Invoice</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th>Action</th></tr>
+        <tr th:each="p: ${payments}">
+            <td th:text="${p.invoice.invoiceNumber}"></td>
+            <td class="money" th:text="${'Rs. ' + #numbers.formatDecimal(p.paidAmount,1,'COMMA',2,'POINT')}"></td>
+            <td th:text="${p.method}"></td>
+            <td th:text="${p.reference}"></td>
+            <td th:text="${p.status}"></td>
+            <td>
+                <details><summary>Edit record</summary><form th:action="@{'/finance/payments/' + ${p.id} + '/edit'}" method="post">
+                    <input type="number" step="0.01" name="amount" th:value="${p.paidAmount}" required/>
+                    <select name="method">
+                        <option th:selected="${p.method != null and p.method.name() == 'CASH'}">CASH</option>
+                        <option th:selected="${p.method != null and p.method.name() == 'CARD'}">CARD</option>
+                        <option th:selected="${p.method != null and p.method.name() == 'TRANSFER'}">TRANSFER</option>
+                    </select>
+                    <input type="text" name="ref" th:value="${p.reference}"/>
+                    <button type="submit" class="btn btn--edit">Update</button>
+                </form></details>
+
+                <form th:action="@{'/finance/payments/' + ${p.id} + '/delete'}" method="post" onsubmit="return confirm('Delete this record?');">
+                    <button type="submit" class="btn btn--delete">Delete</button>
+                </form>
+
+                <details><summary>Record refund</summary><form th:action="@{'/finance/payments/' + ${p.id} + '/refund'}" method="post">
+                    <input type="number" step="0.01" name="amount" min="0.01" placeholder="Refund Amount" required/>
+                    <input type="text" name="ref" placeholder="Refund Note"/>
+                    <button type="submit" class="btn btn--refund">Refund</button>
+                </form></details>
+            </td>
+        </tr>
+    </table></div>
+</section>
+
+<script th:inline="javascript">
+/*<![CDATA[*/
+const invoiceData = /*[[${invoiceData}]]*/ [];
+const invMap = Object.fromEntries(invoiceData.map(i => [String(i.id), i]));
+function fmt(n){ try{ return Number(n).toFixed(2); }catch(e){ return n; } }
+function onInvoiceChange(){
+  const sel = document.getElementById('invoiceId');
+  const amt = document.getElementById('amount');
+  const summary = document.getElementById('invoiceSummary');
+  const data = invMap[sel.value];
+  if (!data) { amt.value = ''; summary.textContent=''; return; }
+  const amount = Number(data.amount); // invoice amount (gross)
+  const outstanding = Math.max(0, Number(data.outstanding));
+
+  // Use the invoice amount directly (no discount logic here)
+  let suggested = outstanding;
+  if (!isFinite(suggested) || isNaN(suggested)) suggested = 0;
+  amt.value = fmt(suggested); amt.max = String(outstanding);
+  summary.textContent = `(Total: Rs. ${fmt(amount)} · Outstanding: Rs. ${fmt(outstanding)})`;
+}
+window.addEventListener('DOMContentLoaded', function(){
+  const sel = document.getElementById('invoiceId');
+  sel.addEventListener('change', onInvoiceChange);
+  onInvoiceChange();
+});
+/*]]>*/
+</script>
+</main><footer>Apartment Sales System | Finance Portal</footer></body></html>

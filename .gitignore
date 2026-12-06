@@ -1,0 +1,46 @@
+# Maven build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Backup files
+*.bak
+*-backup/
+*-backup-*/
+
+# Runtime uploaded files
+uploads/
+
+# Logs
+*.log
+logs/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-secret.properties
+
+# Database files
+*.mdf
+*.ldf
+*.bak
+*.db
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Maven wrapper temporary files
+.mvn/wrapper/*.jar
+
+# Generated documentation
+HELP.md
