@@ -211,8 +211,25 @@ Academic project maintained for learning and portfolio demonstration.
 
 The application has been run locally using Java 21, Spring Boot and Microsoft SQL Server. Selected workflows have been tested. Further testing and security improvements would be required before production deployment.
 
+## Project Team - Group 03
+
+This project was collaboratively developed as part of the SE2030 Software Engineering module at the Sri Lanka Institute of Information Technology (SLIIT), Year 2 Semester 1.
+
+| Team Member | Assigned Role |
+|---|---|
+| Dharmasena B.G.D. N | IT Technician |
+| Leelarathna E. M. J. A | Finance Assistant |
+| Wijesinghe Y. A. H. D | Customer Support Officer |
+| Dombagammana K. D. M. W. O | Marketing Executive |
+| Pahalawaththage P. W. I. H | Sales Manager |
+| **Malewana G.I.D.M** | **Admin Officer** |
+
 ## Acknowledgements
 
-Originally developed collaboratively by Group 03 as part of the SE2030 Software Engineering module at SLIIT.
+This application was originally developed through the collaborative efforts of all six members of Group 03.
 
-This repository showcases the group project with subsequent portfolio enhancements. My primary academic contribution was the Admin Officer module.
+Each team member contributed to the development of their assigned system module.
+
+This repository presents the original academic group project with subsequent portfolio enhancements undertaken by Malewana G.I.D.M, whose primary academic responsibility was the Admin Officer module.
+
+Special thanks to all team members for their collaboration, dedication and contributions throughout the project.
